@@ -10,22 +10,27 @@ class SnakeEnv:
         head_x = random.randint(2, 7)
         head_y = random.randint(2, 7)
 
-        gp_x_1 = random.randint(2, 7)
-        gp_y_1 = random.randint(2, 7)
-
-        gp_x_2 = random.randint(2, 7)
-        gp_y_2 = random.randint(2, 7)
-
-        rp_x = random.randint(2, 7)
-        rp_y = random.randint(2, 7)
         self.snake = [
                     (head_x, head_y),
                     (head_x - 1, head_y),
                     (head_x - 2, head_y)
                     ]
-        self.green_apples = [(gp_x_1, gp_y_1), (gp_x_2, gp_y_2)]
-        self.red_apple = [(rp_x, rp_y)]
-        # self._spawn_apples()
+
+        self._spawn_apples()
+
+    def _spawn_apples(self):
+        all_occupied = set(self.snake)
+
+        while len(self.green_apples) < 2:
+            pos = (random.randint(0, 9), random.randint(0, 9))
+            if pos not in all_occupied and pos not in self.green_apples:
+                self.green_apples.append(pos)
+
+        while self.red_apple is None:
+            pos = (random.randint(0, 9), random.randint(0, 9))
+            if pos not in all_occupied and pos not in self.green_apples:
+                self.red_apple = pos
+
     def step(self):
         pass
 
