@@ -1,5 +1,11 @@
 import random
+from enum import Enum
 
+class Direction(Enum):
+    RIGHT = 1
+    LEFT = 2
+    UP = 3
+    DOWN = 4
 
 class SnakeEnv:
     def __init__(self):
@@ -16,6 +22,9 @@ class SnakeEnv:
                     (head_x - 2, head_y)
                     ]
 
+        self.green_apples = []
+        self.red_apple = None
+
         self._spawn_apples()
 
     def _spawn_apples(self):
@@ -31,10 +40,24 @@ class SnakeEnv:
             if pos not in all_occupied and pos not in self.green_apples:
                 self.red_apple = pos
 
-    def step(self):
-        pass
 
+    def step(self, action):
+        head_x, head_y = self.snake[0]
+        
+        if action == Direction.RIGHT:
+            head_x += 1
+        elif action == Direction.LEFT:
+            head_x -= 1
+        elif action == Direction.UP:
+            head_y -= 1  
+        elif action == Direction.DOWN:
+            head_y += 1
+
+        new_head = (head_x, head_y)
+        
+        self.snake.insert(0, new_head)
+        self.snake.pop()
 
 env = SnakeEnv()
-
+env.step(Direction.RIGHT)
 # env.reset()
