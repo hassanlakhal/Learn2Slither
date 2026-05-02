@@ -40,24 +40,63 @@ class SnakeEnv:
             if pos not in all_occupied and pos not in self.green_apples:
                 self.red_apple = pos
 
+    def _check_collisions(self, new_head):
+
+        head_x, head_y = new_head
+        all_occupied = set(self.snake)
+
+        if head_x < 0 or head_x > 9 or head_y < 0 or head_y > 9:
+            print("Game Over: Wall Collision")
+            return True
+        
+        if new_head in all_occupied:
+            print("Game Over: Self Collision")
+            return True
+        
+        return False
 
     def step(self, action):
         head_x, head_y = self.snake[0]
         
-        if action == Direction.RIGHT:
-            head_x += 1
-        elif action == Direction.LEFT:
-            head_x -= 1
-        elif action == Direction.UP:
-            head_y -= 1  
-        elif action == Direction.DOWN:
-            head_y += 1
-
+        if action == Direction.RIGHT: head_x += 1
+        elif action == Direction.LEFT: head_x -= 1
+        elif action == Direction.UP: head_y -= 1
+        elif action == Direction.DOWN: head_y += 1
+        
         new_head = (head_x, head_y)
         
+        # 2. Check Collisions
+        if self._check_collisions(new_head):
+            return -100, True 
+
         self.snake.insert(0, new_head)
-        self.snake.pop()
+        
+        if new_head in self.green_apples:
+            self.green_apples.remove(new_head)
+            self._spawn_apples() 
+            return 10, False
+            
+        elif new_head == self.red_apple:
+            self.red_apple = None
+            self.snake.pop() # Pop 1 (Standard move)
+            self.snake.pop() # Pop 2 (Shrinkage)
+            
+            if len(self.snake) == 0:
+                return -100, True
+                
+            self._spawn_apples() 
+            return -10, False
+            
+        else:
+            self.snake.pop()
+            return -1, False
+        
 
 env = SnakeEnv()
 env.step(Direction.RIGHT)
+env.step(Direction.RIGHT)
+env.step(Direction.RIGHT)
+env.step(Direction.RIGHT)
+env.step(Direction.RIGHT)
+
 # env.reset()
