@@ -1,5 +1,7 @@
 import random
 from enum import Enum
+import pygame
+
 
 class Direction(Enum):
     RIGHT = 1
@@ -10,6 +12,14 @@ class Direction(Enum):
 class SnakeEnv:
     def __init__(self):
         self.size = 10
+        pygame.init()
+        self.cell_size = 40
+        self.screen = pygame.display.set_mode((
+                self.size * self.cell_size,
+                self.size * self.cell_size
+            )
+            )
+        pygame.display.set_caption("Snake Game")
         self.reset()
 
     def reset(self):
@@ -90,13 +100,64 @@ class SnakeEnv:
         else:
             self.snake.pop()
             return -1, False
+    
+    def render_gui(self):
+        self.screen.fill((235, 235, 235))
+
+        for i in range(self.size + 1):
+            pygame.draw.line(self.screen, (150, 150, 150), (i * self.cell_size, 0), (i * self.cell_size, 400))
+            pygame.draw.line(self.screen, (150, 150, 150), (0, i * self.cell_size), (400, i * self.cell_size))
+
+        for x, y in self.green_apples:
+            pygame.draw.rect(self.screen, (0, 255, 0), (x * self.cell_size, y * self.cell_size, self.cell_size, self.cell_size))
         
+        if self.red_apple:
+            rx, ry = self.red_apple
+            pygame.draw.rect(self.screen, (255, 0, 0), (rx * self.cell_size, ry * self.cell_size, self.cell_size, self.cell_size))
+
+        for x, y in self.snake:
+            pygame.draw.rect(self.screen, (20, 50, 255), (x * self.cell_size, y * self.cell_size, self.cell_size, self.cell_size))
+
+        pygame.display.flip()
+
+    def render(self):
+        grid = [["0" for _ in range(self.size)] for _ in range(self.size)]
+        
+        for x, y in self.green_apples:
+            grid[y][x] = "G"
+            
+        if self.red_apple:
+            rx, ry = self.red_apple
+            grid[ry][rx] = "R"
+            
+        for i, (x, y) in enumerate(self.snake):
+            if i == 0:
+                grid[y][x] = "H"
+            else:
+                grid[y][x] = "S"
+                
+        print("\n" + "="*20)
+        for row in grid:
+            print(" ".join(row))
+        print("="*20)
 
 env = SnakeEnv()
-env.step(Direction.RIGHT)
-env.step(Direction.RIGHT)
-env.step(Direction.RIGHT)
-env.step(Direction.RIGHT)
-env.step(Direction.RIGHT)
+running = True
+clock = pygame.time.Clock()
 
-# env.reset()
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_RIGHT: env.step(Direction.RIGHT)
+            elif event.key == pygame.K_LEFT: env.step(Direction.LEFT)
+            elif event.key == pygame.K_UP: env.step(Direction.UP)
+            elif event.key == pygame.K_DOWN: env.step(Direction.DOWN)
+
+    env.render_gui()
+    env.render() 
+    
+    clock.tick(10) 
+
+pygame.quit()
