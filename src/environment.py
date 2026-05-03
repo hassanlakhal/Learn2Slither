@@ -1,7 +1,7 @@
 import random
 from enum import Enum
 import pygame
-
+from interpreter import Interpreter
 
 class Direction(Enum):
     RIGHT = 1
@@ -145,19 +145,28 @@ env = SnakeEnv()
 running = True
 clock = pygame.time.Clock()
 
+interpreter = Interpreter(env)
+
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_RIGHT: env.step(Direction.RIGHT)
-            elif event.key == pygame.K_LEFT: env.step(Direction.LEFT)
-            elif event.key == pygame.K_UP: env.step(Direction.UP)
-            elif event.key == pygame.K_DOWN: env.step(Direction.DOWN)
-
+            action = None
+            if event.key == pygame.K_RIGHT: action = Direction.RIGHT
+            elif event.key == pygame.K_LEFT: action = Direction.LEFT
+            elif event.key == pygame.K_UP: action = Direction.UP
+            elif event.key == pygame.K_DOWN: action = Direction.DOWN
+        
+            if action:
+                reward, done = env.step(action)
+                current_state = interpreter.get_state() 
+                print(f"Snake Vision: {current_state}")
+                
+                if done:
+                    env.reset()
     env.render_gui()
-    env.render() 
-    
+    # env.render()
     clock.tick(10) 
 
 pygame.quit()
