@@ -59,16 +59,21 @@ class SnakeEnv:
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
-            return 10, False
+            return 20, False 
+    
         elif new_head == self.red_apple:
             self.red_apple = None
-            if len(self.snake) > 1: self.snake.pop(); self.snake.pop()
-            else: return -100, True
+            if len(self.snake) > 2: 
+                self.snake.pop()
+                self.snake.pop()
+            else: 
+                return -100, True 
             self._spawn_apples()
-            return -10, False
+            return -15, False 
+        
         else:
             self.snake.pop()
-            return -1, False
+            return reward, False
 
     def render_gui(self):
         self.screen.fill((240, 240, 240))
@@ -103,7 +108,7 @@ if __name__ == "__main__":
                 elif event.key == pygame.K_DOWN: action = Direction.DOWN
                 if action:
                     reward, done = env.step(action)
-                    print(f"Vision : {interpreter.get_state()}")
+                    print(f"Vision : {interpreter.get_state()} reward: {reward}")
                     if done: env.reset()
         env.render_gui()
         clock.tick(15)
