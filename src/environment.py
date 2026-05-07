@@ -10,12 +10,15 @@ class Direction(Enum):
 
 
 class SnakeEnv:
-    def __init__(self, size=10):
+    def __init__(self, size=10, mode="OFF"):
         self.size = size
         self.cell_size = 600 // self.size
-        pygame.init()
-        self.screen = pygame.display.set_mode((self.size * self.cell_size, self.size * self.cell_size))
-        pygame.display.set_caption("Snake AI - Bonus Ready")
+        self.score = 0
+        self.mode = mode
+        if self.mode == "ON":
+            pygame.init()
+            self.screen = pygame.display.set_mode((self.size * self.cell_size, self.size * self.cell_size))
+            pygame.display.set_caption("Snake AI - Bonus Ready")
         self.reset()
 
     def reset(self):
@@ -59,6 +62,7 @@ class SnakeEnv:
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
+            self.score += 5
             return 20, False 
     
         elif new_head == self.red_apple:
@@ -91,25 +95,25 @@ class SnakeEnv:
             pygame.draw.rect(self.screen, color, (x * self.cell_size + 1, y * self.cell_size + 1, self.cell_size - 2, self.cell_size - 2))
         pygame.display.flip()
 
-if __name__ == "__main__":
-    size = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    env = SnakeEnv(size=size)
-    interpreter = Interpreter(env, vision_range=7)
-    running, clock = True, pygame.time.Clock()
+# if __name__ == "__main__":
+#     size = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+#     env = SnakeEnv(size=size)
+#     interpreter = Interpreter(env, vision_range=7)
+#     running, clock = True, pygame.time.Clock()
 
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT: running = False
-            if event.type == pygame.KEYDOWN:
-                action = None
-                if event.key == pygame.K_RIGHT: action = Direction.RIGHT
-                elif event.key == pygame.K_LEFT: action = Direction.LEFT
-                elif event.key == pygame.K_UP: action = Direction.UP
-                elif event.key == pygame.K_DOWN: action = Direction.DOWN
-                if action:
-                    reward, done = env.step(action)
-                    print(f"Vision : {interpreter.get_state()} reward: {reward}")
-                    if done: env.reset()
-        env.render_gui()
-        clock.tick(15)
-    pygame.quit()
+#     while running:
+#         for event in pygame.event.get():
+#             if event.type == pygame.QUIT: running = False
+#             if event.type == pygame.KEYDOWN:
+#                 action = None
+#                 if event.key == pygame.K_RIGHT: action = Direction.RIGHT
+#                 elif event.key == pygame.K_LEFT: action = Direction.LEFT
+#                 elif event.key == pygame.K_UP: action = Direction.UP
+#                 elif event.key == pygame.K_DOWN: action = Direction.DOWN
+#                 if action:
+#                     reward, done = env.step(action)
+#                     print(f"Vision : {interpreter.get_state()} reward: {reward}")
+#                     if done: env.reset()
+#         env.render_gui()
+#         clock.tick(15)
+#     pygame.quit()
