@@ -7,18 +7,14 @@ class Interpreter:
 
     def get_state(self):
         head_x, head_y = self.env.snake[0]
-        state = (
+        
+        rays = (
             self._scan(head_x, head_y, 0, -1) +  # UP
             self._scan(head_x, head_y, 0, 1)  +  # DOWN
             self._scan(head_x, head_y, -1, 0) +  # LEFT
-            self._scan(head_x, head_y, 1, 0)  +  # RIGHT
-            
-            self._scan(head_x, head_y, -1, -1) + # UP-LEFT
-            self._scan(head_x, head_y, 1, -1)  + # UP-RIGHT
-            self._scan(head_x, head_y, -1, 1)  + # DOWN-LEFT
-            self._scan(head_x, head_y, 1, 1)     # DOWN-RIGHT
+            self._scan(head_x, head_y, 1, 0)     # RIGHT
         )
-        return state
+        return rays
 
     def _scan(self, x, y, dx, dy):
         line_data = []

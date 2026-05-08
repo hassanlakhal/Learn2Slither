@@ -15,8 +15,8 @@ class Agent:
         self.gamma = 0.9 # discount rate (Bellman)
         self.memory = deque(maxlen=MAX_MEMORY) 
         
-        # Input: 56 (Vision), Hidden: 512, Output: 4 (Actions)
-        self.model = Linear_QNet(56, 512, 4)
+        # Input: 28 (Vision), Hidden: 512, Output: 4 (Actions)
+        self.model = Linear_QNet(28, 512, 4)
         self.trainer = QTrainer(self.model, lr=LR, gamma=self.gamma)
 
     def remember(self, state, action, reward, next_state, done):

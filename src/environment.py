@@ -45,12 +45,14 @@ class SnakeEnv:
         x, y = new_head
         if x < 0 or x >= self.size or y < 0 or y >= self.size:
             return -100, True
-        if  new_head in self.snake:
+        # Exclude the very last tail segment, as it moves out of the way
+        if new_head in self.snake[:-1]:
             return -150, True
         return -0.01, False
 
     def step(self, action):
         head_x, head_y = self.snake[0]
+
         if action == Direction.RIGHT: head_x += 1
         elif action == Direction.LEFT: head_x -= 1
         elif action == Direction.UP: head_y -= 1
