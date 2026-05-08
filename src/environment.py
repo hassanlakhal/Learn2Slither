@@ -14,6 +14,8 @@ class SnakeEnv:
         self.size = size
         self.cell_size = 300 // self.size
         self.mode = mode
+        self.max_length = 0 
+        self.max_duration = 0
         if self.mode == "ON":
             pygame.init()
             self.screen = pygame.display.set_mode((self.size * self.cell_size, self.size * self.cell_size))
@@ -58,7 +60,14 @@ class SnakeEnv:
         
         new_head = (head_x, head_y)
         reward, done = self._check_collisions(new_head)
-        
+
+        if self.frame_iteration > self.max_duration:
+            self.max_duration = self.frame_iteration
+
+        current_length = len(self.snake)
+        if current_length > self.max_length:
+            self.max_length = current_length
+            
         if done:
             return reward, done 
 

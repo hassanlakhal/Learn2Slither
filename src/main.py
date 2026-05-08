@@ -114,6 +114,7 @@ def main():
                 agent.model.save(args.save)
 
         print(f'Game: {game_num}, Score: {score}, Record: {record}, Epsilon: {agent.epsilon}')
+        print(f"Game over, max length = {env.max_length}, max duration = {env.max_duration}")
 
     print(f"Training finished. Max length reached = {record}")
     pygame.quit()
