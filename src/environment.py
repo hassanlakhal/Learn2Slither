@@ -64,25 +64,24 @@ class SnakeEnv:
             return reward, done 
 
         self.snake.insert(0, new_head)
+        
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
-            self._spawn_apples()
+            self._spawn_apples() 
             self.score += 5
             return 20, False 
     
         elif new_head == self.red_apple:
             self.red_apple = None
-            if len(self.snake) > 2: 
+            if len(self.snake) > 2:
                 self.snake.pop()
                 self.snake.pop()
-                self._spawn_apples()
+                self._spawn_apples() 
                 return -15, False 
             else:
-                self._spawn_apples() 
                 return -100, True
         else:
             self.snake.pop()
-            self._spawn_apples()
             return reward, False
 
     def render(self):
