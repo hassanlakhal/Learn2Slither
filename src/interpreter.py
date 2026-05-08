@@ -3,7 +3,7 @@ class Interpreter:
         self.env = env
         self.vision_range = vision_range 
 
-        self.mapping = {"0": 0, "W": 1, "S": 2, "G": 3, "R": 4}
+        self.mapping = {"0": 0.0, "W": -1.0, "S": -1.0, "G": 1.0, "R": -0.5}
 
     def get_state(self):
         head_x, head_y = self.env.snake[0]

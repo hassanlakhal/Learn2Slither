@@ -35,7 +35,12 @@ class Agent:
         self.trainer.train_step(state, action, reward, next_state, done)
 
     def get_action(self, state):
-        self.epsilon = max(1, 100 - self.n_games / 10)
+        # Only decay epsilon if agent is still meant to be exploring
+        if hasattr(self, 'exploring') and not self.exploring:
+            self.epsilon = 0
+        else:
+            self.epsilon = max(0, 80 - self.n_games)
+            
         final_move = [0, 0, 0, 0] # [UP, DOWN, LEFT, RIGHT]
         
         if random.randint(0, 200) < self.epsilon:

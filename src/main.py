@@ -27,6 +27,7 @@ def main():
 
     if args.dontlearn:
         agent.epsilon = 0 # 100% Exploitation
+        agent.exploring = False
         print("Non-learning mode enabled.")
 
     record = 0
