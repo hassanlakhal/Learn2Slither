@@ -47,7 +47,7 @@ class SnakeEnv:
             return -100, True
         if  new_head in self.snake:
             return -150, True
-        return -0.1, False
+        return -0.01, False
 
     def step(self, action):
         head_x, head_y = self.snake[0]

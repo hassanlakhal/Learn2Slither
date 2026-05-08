@@ -11,7 +11,12 @@ class Interpreter:
             self._scan(head_x, head_y, 0, -1) +  # UP
             self._scan(head_x, head_y, 0, 1)  +  # DOWN
             self._scan(head_x, head_y, -1, 0) +  # LEFT
-            self._scan(head_x, head_y, 1, 0)     # RIGHT
+            self._scan(head_x, head_y, 1, 0)  +  # RIGHT
+            
+            self._scan(head_x, head_y, -1, -1) + # UP-LEFT
+            self._scan(head_x, head_y, 1, -1)  + # UP-RIGHT
+            self._scan(head_x, head_y, -1, 1)  + # DOWN-LEFT
+            self._scan(head_x, head_y, 1, 1)     # DOWN-RIGHT
         )
         return state
 
