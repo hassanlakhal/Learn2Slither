@@ -39,7 +39,7 @@ class Agent:
         if hasattr(self, 'exploring') and not self.exploring:
             self.epsilon = 0
         else:
-            self.epsilon = max(0, 80 - self.n_games * 0.2)
+            self.epsilon = max(0, 80 - self.n_games * 0.8)
             
         final_move = [0, 0, 0, 0] # [UP, DOWN, LEFT, RIGHT]
         

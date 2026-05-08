@@ -67,7 +67,7 @@ class SnakeEnv:
         current_length = len(self.snake)
         if current_length > self.max_length:
             self.max_length = current_length
-            
+
         if done:
             return reward, done 
 
