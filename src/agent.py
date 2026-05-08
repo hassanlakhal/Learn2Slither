@@ -16,7 +16,7 @@ class Agent:
         self.memory = deque(maxlen=MAX_MEMORY) 
         
         # Input: 28 (Vision), Hidden: 512, Output: 4 (Actions)
-        self.model = Linear_QNet(28, 512, 4)
+        self.model = Linear_QNet(36, 512, 4)
         self.trainer = QTrainer(self.model, lr=LR, gamma=self.gamma)
 
     def remember(self, state, action, reward, next_state, done):

@@ -1,5 +1,5 @@
 class Interpreter:
-    def __init__(self, env, vision_range=7):
+    def __init__(self, env, vision_range=9):
         self.env = env
         self.vision_range = vision_range 
 

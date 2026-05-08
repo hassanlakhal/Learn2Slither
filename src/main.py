@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
 
     env = SnakeEnv(size=args.board_size, mode=args.visual.upper())
-    interpreter = Interpreter(env, vision_range=7)
+    interpreter = Interpreter(env, vision_range=9)
     agent = Agent()
     clock = pygame.time.Clock()
     if args.load:
@@ -64,6 +64,7 @@ def main():
 
         agent.n_games += 1
         if not args.dontlearn:
+            # print("used memory")
             agent.train_long_memory() 
 
         if score > record:
