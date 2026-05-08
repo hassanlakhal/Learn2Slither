@@ -12,12 +12,11 @@ class Direction(Enum):
 class SnakeEnv:
     def __init__(self, size=10, mode="OFF"):
         self.size = size
-        self.cell_size = 600 // self.size
+        self.cell_size = 300 // self.size
         self.mode = mode
         if self.mode == "ON":
             pygame.init()
             self.screen = pygame.display.set_mode((self.size * self.cell_size, self.size * self.cell_size))
-            pygame.display.set_caption("Snake AI")
         self.reset()
 
     def reset(self):
@@ -26,7 +25,7 @@ class SnakeEnv:
         self.green_apples = []
         self.red_apple = None
         self.score = 0
-        self.frame_iteration = 0
+        self.frame_iteration = 0 
         self._spawn_apples()
 
     def _spawn_apples(self):
@@ -63,17 +62,8 @@ class SnakeEnv:
         if done:
             return reward, done 
 
-        
-        if self.frame_iteration > 80:
-            return -100, True 
-
-        old_dist = min([abs(self.snake[0][0] - a[0]) + abs(self.snake[0][1] - a[1]) for a in self.green_apples])
-        new_dist = min([abs(new_head[0] - a[0]) + abs(new_head[1] - a[1]) for a in self.green_apples])
-
-        if new_dist < old_dist:
-            step_reward = 0.2
-        else:
-            step_reward = -0.3 
+        if self.frame_iteration > 50:
+            return -50, True 
 
         self.snake.insert(0, new_head)
         
@@ -81,7 +71,7 @@ class SnakeEnv:
             self.green_apples.remove(new_head)
             self._spawn_apples()
             self.score += 5
-            self.frame_iteration = 0
+            self.frame_iteration = 0 
             return 20, False 
     
         elif new_head == self.red_apple:
@@ -90,19 +80,16 @@ class SnakeEnv:
                 self.snake.pop()
                 self.snake.pop()
                 self._spawn_apples()
-                return -10, False 
+                return -5, False 
             else:
                 return -100, True
         else:
             self.snake.pop()
-            return step_reward - 0.1, False
+            return -0.1, False
 
     def render(self):
         if self.mode != "ON": return
         self.screen.fill((240, 240, 240))
-        for i in range(self.size + 1):
-            pygame.draw.line(self.screen, (200, 200, 200), (i * self.cell_size, 0), (i * self.cell_size, self.size * self.cell_size))
-            pygame.draw.line(self.screen, (200, 200, 200), (0, i * self.cell_size), (self.size * self.cell_size, i * self.cell_size))
         for x, y in self.green_apples:
             pygame.draw.rect(self.screen, (46, 204, 113), (x * self.cell_size + 1, y * self.cell_size + 1, self.cell_size - 2, self.cell_size - 2))
         if self.red_apple:
