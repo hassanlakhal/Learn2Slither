@@ -5,8 +5,10 @@ import pygame
 from interpreter import Interpreter
 
 class Direction(Enum):
-    RIGHT, LEFT, UP, DOWN = 1, 2, 3, 4
-
+    UP = 0
+    DOWN = 1
+    LEFT = 2
+    RIGHT = 3
 
 
 class SnakeEnv:
