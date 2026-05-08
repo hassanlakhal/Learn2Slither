@@ -25,6 +25,7 @@ class SnakeEnv:
         head_x, head_y = random.randint(2, self.size-3), random.randint(2, self.size-3)
         self.snake = [(head_x, head_y), (head_x - 1, head_y), (head_x - 2, head_y)]
         self.green_apples, self.red_apple = [], None
+        self.score = 0
         self._spawn_apples()
 
     def _spawn_apples(self):
@@ -44,7 +45,7 @@ class SnakeEnv:
             return -100, True
         if  new_head in self.snake:
             return -150, True
-        return 0.1, False
+        return -0.1, False
 
     def step(self, action):
         head_x, head_y = self.snake[0]
@@ -70,16 +71,17 @@ class SnakeEnv:
             if len(self.snake) > 2: 
                 self.snake.pop()
                 self.snake.pop()
-            else: 
-                return -100, True 
-            self._spawn_apples()
-            return -15, False 
-        
+                self._spawn_apples()
+                return -15, False 
+            else:
+                self._spawn_apples() 
+                return -100, True
         else:
             self.snake.pop()
+            self._spawn_apples()
             return reward, False
 
-    def render_gui(self):
+    def render(self):
         self.screen.fill((240, 240, 240))
         for i in range(self.size + 1):
             pygame.draw.line(self.screen, (200, 200, 200), (i * self.cell_size, 0), (i * self.cell_size, self.size * self.cell_size))

@@ -17,10 +17,10 @@ def main():
     
     args = parser.parse_args()
 
-    env = SnakeEnv(size=args.board_size)
+    env = SnakeEnv(size=args.board_size, mode=args.visual.upper())
     interpreter = Interpreter(env, vision_range=7)
     agent = Agent()
-    
+    clock = pygame.time.Clock()
     if args.load:
         print(f"Loading trained model from {args.load}")
         agent.model.load(args.load)
@@ -38,6 +38,7 @@ def main():
         while not done:
             if args.visual == 'on':
                 env.render()
+                clock.tick(5)
                 if args.step_by_step:
                     input("Press Enter for next step...")
 
@@ -54,11 +55,11 @@ def main():
             if not args.dontlearn:
                 agent.train_short_memory(state_old, final_move, reward, state_new, done)
                 agent.remember(state_old, final_move, reward, state_new, done)
-
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
+            if args.visual == 'on':
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        pygame.quit()
+                        sys.exit()
 
         agent.n_games += 1
         if not args.dontlearn:
