@@ -3,42 +3,60 @@ import sys
 from enum import Enum
 import pygame
 
+BG        = (10, 10, 20)
+BG2       = (18, 18, 35)
+PANEL     = (25, 25, 45)
+CELL_A    = (20, 20, 38)
+CELL_B    = (15, 15, 30)
+HEAD_COL  = (0,  220, 80)
+BODY_COL  = (0,  160, 60)
+BODY_DIM  = (0,  100, 40)
+GREEN_APP = (50, 255, 50)
+RED_APP   = (255, 60,  60)
+BORDER    = (50,  50,  90)
+
+
 class Direction(Enum):
-    UP = 0
-    DOWN = 1
-    LEFT = 2
+    UP    = 0
+    DOWN  = 1
+    LEFT  = 2
     RIGHT = 3
+
 
 class SnakeEnv:
     def __init__(self, size=10, mode="OFF"):
-        self.size = size
-        self.cell_size = 600 // self.size
-        self.mode = mode
-        self.max_length = 0 
+        self.size      = size
+        self.cell_size = 400 // self.size
+        self.mode      = mode
+        self.max_length   = 0
         self.max_duration = 0
         if self.mode == "ON":
             pygame.init()
-            self.screen = pygame.display.set_mode((self.size * self.cell_size, self.size * self.cell_size))
+            self.screen = pygame.display.set_mode(
+                (self.size * self.cell_size, self.size * self.cell_size))
         self.reset()
 
     def reset(self):
-        head_x, head_y = random.randint(2, self.size-3), random.randint(2, self.size-3)
-        self.snake = [(head_x, head_y), (head_x - 1, head_y), (head_x - 2, head_y)]
+        hx = random.randint(2, self.size - 3)
+        hy = random.randint(2, self.size - 3)
+        self.snake        = [(hx, hy), (hx - 1, hy), (hx - 2, hy)]
         self.green_apples = []
-        self.red_apple = None
-        self.score = 0
-        self.frame_iteration = 0 
+        self.red_apple    = None
+        self.score        = 0
+        self.frame_iteration = 0
         self._spawn_apples()
 
     def _spawn_apples(self):
-        all_occupied = set(self.snake)
+        occupied = set(self.snake)
         while len(self.green_apples) < 2:
-            pos = (random.randint(0, self.size-1), random.randint(0, self.size-1))
-            if pos not in all_occupied and pos not in self.green_apples:
+            pos = (random.randint(0, self.size - 1),
+                   random.randint(0, self.size - 1))
+            if pos not in occupied and pos not in self.green_apples:
                 self.green_apples.append(pos)
         while self.red_apple is None:
-            pos = (random.randint(0, self.size-1), random.randint(0, self.size-1))
-            if pos not in all_occupied and pos not in self.green_apples:
+            pos = (random.randint(0, self.size - 1),
+                   random.randint(0, self.size - 1))
+            if pos not in occupied and pos not in self.green_apples:
                 self.red_apple = pos
 
     def _check_collisions(self, new_head):
@@ -51,61 +69,131 @@ class SnakeEnv:
 
     def step(self, action):
         self.frame_iteration += 1
-        head_x, head_y = self.snake[0]
+        hx, hy = self.snake[0]
 
-        if action == Direction.RIGHT: head_x += 1
-        elif action == Direction.LEFT: head_x -= 1
-        elif action == Direction.UP: head_y -= 1
-        elif action == Direction.DOWN: head_y += 1
-        
-        new_head = (head_x, head_y)
-        reward, done = self._check_collisions(new_head)
+        if   action == Direction.RIGHT: hx += 1
+        elif action == Direction.LEFT:  hx -= 1
+        elif action == Direction.UP:    hy -= 1
+        elif action == Direction.DOWN:  hy += 1
+
+        new_head         = (hx, hy)
+        reward, done     = self._check_collisions(new_head)
 
         if self.frame_iteration > self.max_duration:
             self.max_duration = self.frame_iteration
-
-        current_length = len(self.snake)
-        if current_length > self.max_length:
-            self.max_length = current_length
+        if len(self.snake) > self.max_length:
+            self.max_length = len(self.snake)
 
         if done:
-            return reward, done 
+            return reward, done
 
-        max_steps = self.size * self.size
-        if self.frame_iteration > max_steps:
+        if self.frame_iteration > self.size * self.size:
             return -50, True
 
         self.snake.insert(0, new_head)
-        
+
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
-            self.score += 5
-            self.frame_iteration = 0 
-            return 20, False 
-    
+            self.score           += 5
+            self.frame_iteration  = 0
+            return 20, False
+
         elif new_head == self.red_apple:
             self.red_apple = None
-            if len(self.snake) > 2: 
+            if len(self.snake) > 2:
                 self.snake.pop()
                 self.snake.pop()
                 self._spawn_apples()
-                return -5, False 
+                return -5, False
             else:
                 return -100, True
         else:
             self.snake.pop()
             return -0.1, False
 
+
+    @staticmethod
+    def _draw_glow(surf, color, cx, cy, radius, alpha=60):
+        glow = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)
+        r, g, b = color
+        for i in range(radius, 0, -6):
+            a = int(alpha * (1 - i / radius))
+            pygame.draw.circle(glow, (r, g, b, a), (radius, radius), i)
+        surf.blit(glow, (cx - radius, cy - radius))
+
+    @staticmethod
+    def _draw_rounded(surf, color, rect, radius=6):
+        pygame.draw.rect(surf, color, rect, border_radius=radius)
+
+
     def render(self):
-        if self.mode != "ON": return
-        self.screen.fill((240, 240, 240))
-        for x, y in self.green_apples:
-            pygame.draw.rect(self.screen, (46, 204, 113), (x * self.cell_size + 1, y * self.cell_size + 1, self.cell_size - 2, self.cell_size - 2))
+        cs = self.cell_size
+        self.screen.fill(BG)
+
+        for row in range(self.size):
+            for col in range(self.size):
+                c = CELL_A if (row + col) % 2 == 0 else CELL_B
+                pygame.draw.rect(self.screen, c,
+                                 (col * cs, row * cs, cs, cs))
+
+        pygame.draw.rect(self.screen, BORDER,
+                         pygame.Rect(0, 0, self.size * cs, self.size * cs),
+                         2, border_radius=4)
+
+        for i in range(self.size + 1):
+            pygame.draw.line(self.screen, BORDER,
+                             (i * cs, 0), (i * cs, self.size * cs), 1)
+            pygame.draw.line(self.screen, BORDER,
+                             (0, i * cs), (self.size * cs, i * cs), 1)
+
+        for ax, ay in self.green_apples:
+            cx = ax * cs + cs // 2
+            cy = ay * cs + cs // 2
+            r  = cs // 2 - 4
+            self._draw_glow(self.screen, GREEN_APP, cx, cy, cs, 50)
+            pygame.draw.circle(self.screen, GREEN_APP, (cx, cy), r)
+            pygame.draw.circle(self.screen, (180, 255, 180),
+                               (cx - r // 3, cy - r // 3), r // 4)
+
         if self.red_apple:
-            rx, ry = self.red_apple
-            pygame.draw.rect(self.screen, (231, 76, 60), (rx * self.cell_size + 1, ry * self.cell_size + 1, self.cell_size - 2, self.cell_size - 2))
-        for i, (x, y) in enumerate(self.snake):
-            color = (41, 128, 185) if i == 0 else (52, 152, 219)
-            pygame.draw.rect(self.screen, color, (x * self.cell_size + 1, y * self.cell_size + 1, self.cell_size - 2, self.cell_size - 2))
+            ax, ay = self.red_apple
+            cx = ax * cs + cs // 2
+            cy = ay * cs + cs // 2
+            r  = cs // 2 - 4
+            self._draw_glow(self.screen, RED_APP, cx, cy, cs, 50)
+            pygame.draw.circle(self.screen, RED_APP, (cx, cy), r)
+            pygame.draw.circle(self.screen, (255, 180, 180),
+                               (cx - r // 3, cy - r // 3), r // 4)
+
+        total = len(self.snake)
+        for i, (sx, sy) in enumerate(self.snake):
+            pad  = 3 if i == 0 else 4
+            rect = pygame.Rect(sx * cs + pad, sy * cs + pad,
+                               cs - pad * 2, cs - pad * 2)
+            if i == 0:
+                self._draw_glow(self.screen, HEAD_COL,          
+                                sx * cs + cs // 2,
+                                sy * cs + cs // 2, cs, 40)
+                self._draw_rounded(self.screen, HEAD_COL, rect, 7)
+                ex = sx * cs + cs // 2
+                ey = sy * cs + cs // 2
+                pygame.draw.circle(self.screen, (255, 255, 255),
+                                   (ex - 4, ey - 3), 3)
+                pygame.draw.circle(self.screen, (255, 255, 255),
+                                   (ex + 4, ey - 3), 3)
+                pygame.draw.circle(self.screen, (0, 0, 0),
+                                   (ex - 4, ey - 3), 1)
+                pygame.draw.circle(self.screen, (0, 0, 0),
+                                   (ex + 4, ey - 3), 1)
+            else:
+                t   = i / max(total - 1, 1)
+                col = tuple(int(BODY_COL[j] + (BODY_DIM[j] - BODY_COL[j]) * t)
+                            for j in range(3))
+                self._draw_rounded(self.screen, col, rect, 5)
+                inner = pygame.Rect(rect.x + 3, rect.y + 3,
+                                    rect.w // 2, rect.h // 2)
+                shine = tuple(min(255, c + 40) for c in col)
+                self._draw_rounded(self.screen, shine, inner, 3)
+
         pygame.display.flip()
