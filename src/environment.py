@@ -12,7 +12,7 @@ class Direction(Enum):
 class SnakeEnv:
     def __init__(self, size=10, mode="OFF"):
         self.size = size
-        self.cell_size = 300 // self.size
+        self.cell_size = 600 // self.size
         self.mode = mode
         self.max_length = 0 
         self.max_duration = 0
@@ -71,8 +71,9 @@ class SnakeEnv:
         if done:
             return reward, done 
 
-        if self.frame_iteration > 50:
-            return -50, True 
+        max_steps = self.size * self.size
+        if self.frame_iteration > max_steps:
+            return -50, True
 
         self.snake.insert(0, new_head)
         

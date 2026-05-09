@@ -18,13 +18,16 @@ class Interpreter:
 
     def _scan(self, x, y, dx, dy):
         line_data = []
+        is_wall = False
+
         for i in range(1, self.vision_range + 1):
             cur_x, cur_y = x + (dx * i), y + (dy * i)
             
             if not (0 <= cur_x < self.env.size and 0 <= cur_y < self.env.size):
                 remaining = self.vision_range - len(line_data)
                 for _ in range(remaining):
-                    line_data.append(self.mapping["W"]) 
+                    line_data.append(self.mapping["W"])
+                is_wall = True 
                 break
             
             pos = (cur_x, cur_y)
@@ -35,5 +38,8 @@ class Interpreter:
             elif pos in self.env.snake:
                 line_data.append(self.mapping["S"]) 
             else:
-                line_data.append(self.mapping["0"]) 
+                line_data.append(self.mapping["0"])
+
+        if not is_wall:
+            line_data[-1] = self.mapping["W"] 
         return line_data
