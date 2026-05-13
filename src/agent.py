@@ -5,7 +5,7 @@ from collections import deque
 from interface import Linear_QNet, QTrainer
 
 MAX_MEMORY = 100_000
-BATCH_SIZE = 1000
+BATCH_SIZE = 1024
 LR = 0.001 # Learning Rate
 
 class Agent:
