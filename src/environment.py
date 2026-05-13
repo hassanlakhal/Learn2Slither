@@ -2,6 +2,8 @@ import random
 import sys
 from enum import Enum
 import pygame
+from collections import deque
+import numpy as np
 
 BG        = (10, 10, 20)
 BG2       = (18, 18, 35)
@@ -30,6 +32,7 @@ class SnakeEnv:
         self.mode      = mode
         self.max_length   = 0
         self.max_duration = 0
+        self.pos_history = deque(maxlen=50)
         if self.mode == "ON":
             pygame.init()
             self.screen = pygame.display.set_mode(
@@ -45,6 +48,8 @@ class SnakeEnv:
         self.score        = 0
         self.frame_iteration = 0
         self._spawn_apples()
+        self.pos_history = deque(maxlen=50)
+        self.direction = Direction.RIGHT
 
     def _spawn_apples(self):
         occupied = set(self.snake)
@@ -70,14 +75,18 @@ class SnakeEnv:
     def step(self, action):
         self.frame_iteration += 1
         hx, hy = self.snake[0]
+        self.direction = action
+      
+        dist_before = self._get_dist_to_nearest_apple()
 
         if   action == Direction.RIGHT: hx += 1
         elif action == Direction.LEFT:  hx -= 1
         elif action == Direction.UP:    hy -= 1
         elif action == Direction.DOWN:  hy += 1
 
-        new_head         = (hx, hy)
-        reward, done     = self._check_collisions(new_head)
+        new_head = (hx, hy)
+        
+        reward, done = self._check_collisions(new_head)
 
         if self.frame_iteration > self.max_duration:
             self.max_duration = self.frame_iteration
@@ -87,17 +96,19 @@ class SnakeEnv:
         if done:
             return reward, done
 
-        if self.frame_iteration > self.size * self.size:
-            return -50, True
+        if self.frame_iteration > 100 * self.size: 
+            return -10, True
 
+     
         self.snake.insert(0, new_head)
 
+        
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
-            self.score           += 5
-            self.frame_iteration  = 0
-            return 20, False
+            self.score += 5
+            self.frame_iteration = 0
+            return 25, False
 
         elif new_head == self.red_apple:
             self.red_apple = None
@@ -105,14 +116,42 @@ class SnakeEnv:
                 self.snake.pop()
                 self.snake.pop()
                 self._spawn_apples()
-                return -5, False
+                return -10, False
             else:
                 return -100, True
+
         else:
             self.snake.pop()
-            return -0.1, False
+            
+            dist_after = self._get_dist_to_nearest_apple()
+            if dist_after < dist_before:
+                r = 0.1  
+            else:
+                r = -0.2
+            self.pos_history.append(self.snake[0])
+            std = self._calc_std()
+            
+            loop_penalty = -0.5 / (std**3 + 1e-6)
+            loop_penalty = max(loop_penalty, -2.0) 
+            
+            final_reward = r + loop_penalty
+            return final_reward, False
 
+    def _get_dist_to_nearest_apple(self):
+        if not self.green_apples:
+            return 0
+        hx, hy = self.snake[0]
+        distances = [abs(hx - ax) + abs(hy - ay) for ax, ay in self.green_apples]
+        return min(distances)
 
+    def _calc_std(self):
+        if len(self.pos_history) < 2:
+            return 1.0
+        xs    = [p[0] for p in self.pos_history]
+        ys    = [p[1] for p in self.pos_history]
+        std   = np.mean([(np.std(xs) + np.std(ys))]) / self.cell_size
+        return std
+    
     @staticmethod
     def _draw_glow(surf, color, cx, cy, radius, alpha=60):
         glow = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)

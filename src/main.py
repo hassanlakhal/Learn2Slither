@@ -54,7 +54,7 @@ def main():
     args = parser.parse_args()
 
     env = SnakeEnv(size=args.board_size, mode=args.visual.upper())
-    interpreter = Interpreter(env, vision_range=9)
+    interpreter = Interpreter(env)
     agent = Agent()
     clock = pygame.time.Clock()
 

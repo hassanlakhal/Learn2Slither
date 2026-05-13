@@ -1,45 +1,53 @@
-class Interpreter:
-    def __init__(self, env, vision_range=9):
-        self.env = env
-        self.vision_range = vision_range 
+import numpy as np
+from environment import Direction
 
-        self.mapping = {"0": 0.0, "W": -1.0, "S": -1.0, "G": 1.0, "R": -0.5}
+
+class Interpreter:
+    def __init__(self, env):
+        self.env = env
 
     def get_state(self):
         head_x, head_y = self.env.snake[0]
         
-        rays = (
-            self._scan(head_x, head_y, 0, -1) +  # UP
-            self._scan(head_x, head_y, 0, 1)  +  # DOWN
-            self._scan(head_x, head_y, -1, 0) +  # LEFT
-            self._scan(head_x, head_y, 1, 0)     # RIGHT
-        )
-        return rays
+   
+        radar_data = []
+        directions = [
+            (0, -1), # UP
+            (0, 1),  # DOWN
+            (-1, 0), # LEFT
+            (1, 0)   # RIGHT
+        ]
+        
+        for dx, dy in directions:
+            radar_data.extend(self._scan(head_x, head_y, dx, dy))
+        
+                
+        dir_u = 1.0 if self.env.direction == Direction.UP else 0.0
+        dir_d = 1.0 if self.env.direction == Direction.DOWN else 0.0
+        dir_l = 1.0 if self.env.direction == Direction.LEFT else 0.0
+        dir_r = 1.0 if self.env.direction == Direction.RIGHT else 0.0
+        
+        compass_data = [dir_u, dir_d, dir_l, dir_r]
+        
+        return np.array(radar_data + compass_data, dtype=float)
 
     def _scan(self, x, y, dx, dy):
-        line_data = []
-        is_wall = False
+        apple_found = 0.0
+        wall_dist = 0.0
+        body_dist = 0.0
 
-        for i in range(1, self.vision_range + 1):
+        for i in range(1, self.env.size + 1):
             cur_x, cur_y = x + (dx * i), y + (dy * i)
             
             if not (0 <= cur_x < self.env.size and 0 <= cur_y < self.env.size):
-                remaining = self.vision_range - len(line_data)
-                for _ in range(remaining):
-                    line_data.append(self.mapping["W"])
-                is_wall = True 
+                wall_dist = 1.0 / i
                 break
             
-            pos = (cur_x, cur_y)
-            if pos in self.env.green_apples:
-                line_data.append(self.mapping["G"])
-            elif pos == self.env.red_apple:
-                line_data.append(self.mapping["R"])
-            elif pos in self.env.snake:
-                line_data.append(self.mapping["S"]) 
-            else:
-                line_data.append(self.mapping["0"])
-
-        if not is_wall:
-            line_data[-1] = self.mapping["W"] 
-        return line_data
+            if (cur_x, cur_y) in self.env.snake[1:] and body_dist == 0:
+                body_dist = 1.0 / i
+            
+    
+            if (cur_x, cur_y) in self.env.green_apples:
+                apple_found = 1.0
+        
+        return [apple_found, wall_dist, body_dist]
