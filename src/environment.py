@@ -152,6 +152,13 @@ class SnakeEnv:
         std   = np.mean([(np.std(xs) + np.std(ys))]) / self.cell_size
         return std
     
+    def is_dangerous(self, x, y):
+        if x < 0 or x >= self.size or y < 0 or y >= self.size:
+            return True
+        if (x, y) in self.snake:
+            return True
+        return False
+    
     @staticmethod
     def _draw_glow(surf, color, cx, cy, radius, alpha=60):
         glow = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)
