@@ -1,17 +1,17 @@
 import pygame
 import sys
 import argparse
-from agent       import Agent
+from agent import Agent
 from environment import SnakeEnv, Direction
 from interpreter import Interpreter
 
-BG    = (0,   0,   0)
+BG = (0,   0,   0)
 GREEN = (0,   255, 100)
 WHITE = (255, 255, 255)
-GRAY  = (100, 100, 100)
-DARK  = (20,  20,  20)
-RED   = (255, 60,  60)
-W, H  = 900, 600  
+GRAY = (100, 100, 100)
+DARK = (20,  20,  20)
+RED = (255, 60,  60)
+W, H = 900, 600
 
 
 def txt(surf, text, x, y, size=20, color=WHITE, bold=False, center=False):
@@ -61,7 +61,7 @@ def config_screen(surf, cfg, idx):
         txt(surf, str(vals[idx[k]]), 330, y, size=18,
             color=GREEN, bold=True, center=True)
         arrows.append((l, r))
-    back  = btn(surf, "BACK",  W//2 - 120, 450, w=160, color=GRAY)
+    back = btn(surf, "BACK",  W//2 - 120, 450, w=160, color=GRAY)
     start = btn(surf, "START", W//2 + 120, 450, w=160)
     return arrows, back, start
 
@@ -72,8 +72,8 @@ def results_screen(surf, scores, record):
         color=GREEN, bold=True, center=True)
     pygame.draw.line(surf, GRAY, (50, 80), (550, 80), 1)
     total = len(scores)
-    avg   = int(sum(scores) / total) if total else 0
-    mx    = max(scores) if scores else 0
+    avg = int(sum(scores) / total) if total else 0
+    mx = max(scores) if scores else 0
     for i, (l, v) in enumerate(
             [("GAMES", total), ("MAX", mx),
              ("AVG", avg),     ("RECORD", record)]):
@@ -88,11 +88,11 @@ def results_screen(surf, scores, record):
     txt(surf, "SCORE PER GAME", 60, 208, size=13, color=GRAY)
     if len(scores) > 1:
         sample = scores[-80:]
-        ms  = max(sample) or 1
+        ms = max(sample) or 1
         pad = 20
         pts = []
         for j, s in enumerate(sample):
-            px = 50  + pad + j * (500 - pad*2) // max(len(sample)-1, 1)
+            px = 50 + pad + j * (500 - pad*2) // max(len(sample)-1, 1)
             py = 380 - pad - int((180 - pad*2) * s / ms)
             pts.append((px, py))
         pygame.draw.lines(surf, GREEN, False, pts, 2)
@@ -107,15 +107,19 @@ def print_radar(env, action_name, reward):
 
     def get_char(x, y):
         pos = (x, y)
-        if x < 0 or x >= size or y < 0 or y >= size: return 'W'
-        if pos in env.green_apples: return 'G'
-        if pos == env.red_apple:    return 'R'
-        if pos in env.snake:        return 'S'
+        if x < 0 or x >= size or y < 0 or y >= size:
+            return 'W'
+        if pos in env.green_apples:
+            return 'G'
+        if pos == env.red_apple:
+            return 'R'
+        if pos in env.snake:
+            return 'S'
         return '0'
 
-    up    = [get_char(head[0], head[1] - i) for i in range(1, 6)]
-    down  = [get_char(head[0], head[1] + i) for i in range(1, 3)]
-    left  = [get_char(head[0] - i, head[1]) for i in range(1, 11)]
+    up = [get_char(head[0], head[1] - i) for i in range(1, 6)]
+    down = [get_char(head[0], head[1] + i) for i in range(1, 3)]
+    left = [get_char(head[0] - i, head[1]) for i in range(1, 11)]
     right = [get_char(head[0] + i, head[1]) for i in range(1, 2)]
 
     print(f"\n========== STEP {env.frame_iteration} ==========")
@@ -132,19 +136,19 @@ def print_radar(env, action_name, reward):
 
 
 def run_training(surf, clock, cfg_vals, args):
-    sessions   = cfg_vals["sessions"]
+    sessions = cfg_vals["sessions"]
     board_size = cfg_vals["board_size"]
-    dontlearn  = cfg_vals["dontlearn"]
-    visual     = args.visual
-    step_mode  = args.step_by_step if args else False
+    dontlearn = cfg_vals["dontlearn"]
+    visual = args.visual
+    step_mode = args.step_by_step if args else False
 
     surf = pygame.display.set_mode((900, 600))
 
-    env         = SnakeEnv(size=board_size, mode="OFF")
-    env.screen  = surf                      
+    env = SnakeEnv(size=board_size, mode="OFF")
+    env.screen = surf
     env.cell_size = 600 // board_size
     interpreter = Interpreter(env)
-    agent       = Agent()
+    agent = Agent()
 
     font_s = pygame.font.SysFont("monospace", 14)
     font_b = pygame.font.SysFont("monospace", 22, bold=True)
@@ -162,10 +166,10 @@ def run_training(surf, clock, cfg_vals, args):
             surf.blit(s, (620, y))
             v2 = font_b.render(str(v), True, GREEN)
             surf.blit(v2, (620, y + 25))
-        
+
         pygame.draw.rect(surf, (5, 5, 10), (615, 450, 270, 120))
         if len(scores) > 1:
-            ms  = max(scores) or 1
+            ms = max(scores) or 1
             pts = []
             smp = scores[-50:]
             for j, s in enumerate(smp):
@@ -178,10 +182,10 @@ def run_training(surf, clock, cfg_vals, args):
 
         screen_w, screen_h = surf.get_size()
         panel_w, panel_h = 350, 550
-        
+
         start_x = (screen_w - panel_w) // 2
         start_y = (screen_h - panel_h) // 2
-        
+
         pygame.draw.rect(surf, (15, 15, 25), (start_x, start_y, panel_w, panel_h), border_radius=15)
         pygame.draw.rect(surf, (30, 30, 50), (start_x, start_y, panel_w, panel_h), 2, border_radius=15)
 
