@@ -78,10 +78,14 @@ class SnakeEnv:
 
         dist_before = self._get_dist_to_nearest_apple()
 
-        if action == Direction.RIGHT: hx += 1
-        elif action == Direction.LEFT:  hx -= 1
-        elif action == Direction.UP:    hy -= 1
-        elif action == Direction.DOWN:  hy += 1
+        if action == Direction.RIGHT:
+            hx += 1
+        elif action == Direction.LEFT:
+            hx -= 1
+        elif action == Direction.UP:
+            hy -= 1
+        elif action == Direction.DOWN:
+            hy += 1
 
         new_head = (hx, hy)
 
@@ -98,7 +102,7 @@ class SnakeEnv:
         if self.frame_iteration > 100 * self.size:
             return -10, True
 
-        self.snake.insert(0, new_head)        
+        self.snake.insert(0, new_head)
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
@@ -118,18 +122,17 @@ class SnakeEnv:
 
         else:
             self.snake.pop()
-            
             dist_after = self._get_dist_to_nearest_apple()
             if dist_after < dist_before:
-                r = 0.1  
+                r = 0.1
             else:
                 r = -0.2
             self.pos_history.append(self.snake[0])
             std = self._calc_std()
-            
+
             loop_penalty = -0.5 / (std**3 + 1e-6)
-            loop_penalty = max(loop_penalty, -2.0) 
-            
+            loop_penalty = max(loop_penalty, -2.0)
+
             final_reward = r + loop_penalty
             return final_reward, False
 
@@ -137,24 +140,27 @@ class SnakeEnv:
         if not self.green_apples:
             return 0
         hx, hy = self.snake[0]
-        distances = [abs(hx - ax) + abs(hy - ay) for ax, ay in self.green_apples]
+        distances = [
+            abs(hx - ax) + abs(hy - ay)
+            for ax, ay in self.green_apples
+                    ]
         return min(distances)
 
     def _calc_std(self):
         if len(self.pos_history) < 2:
             return 1.0
-        xs    = [p[0] for p in self.pos_history]
-        ys    = [p[1] for p in self.pos_history]
-        std   = np.mean([(np.std(xs) + np.std(ys))]) / self.cell_size
+        xs = [p[0] for p in self.pos_history]
+        ys = [p[1] for p in self.pos_history]
+        std = np.mean([(np.std(xs) + np.std(ys))]) / self.cell_size
         return std
-    
+
     def is_dangerous(self, x, y):
         if x < 0 or x >= self.size or y < 0 or y >= self.size:
             return True
         if (x, y) in self.snake:
             return True
         return False
-    
+
     @staticmethod
     def _draw_glow(surf, color, cx, cy, radius, alpha=60):
         glow = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)
@@ -167,7 +173,6 @@ class SnakeEnv:
     @staticmethod
     def _draw_rounded(surf, color, rect, radius=6):
         pygame.draw.rect(surf, color, rect, border_radius=radius)
-
 
     def render(self):
         cs = self.cell_size
@@ -192,7 +197,7 @@ class SnakeEnv:
         for ax, ay in self.green_apples:
             cx = ax * cs + cs // 2
             cy = ay * cs + cs // 2
-            r  = cs // 2 - 4
+            r = cs // 2 - 4
             self._draw_glow(self.screen, GREEN_APP, cx, cy, cs, 50)
             pygame.draw.circle(self.screen, GREEN_APP, (cx, cy), r)
             pygame.draw.circle(self.screen, (180, 255, 180),
@@ -202,7 +207,7 @@ class SnakeEnv:
             ax, ay = self.red_apple
             cx = ax * cs + cs // 2
             cy = ay * cs + cs // 2
-            r  = cs // 2 - 4
+            r = cs // 2 - 4
             self._draw_glow(self.screen, RED_APP, cx, cy, cs, 50)
             pygame.draw.circle(self.screen, RED_APP, (cx, cy), r)
             pygame.draw.circle(self.screen, (255, 180, 180),
@@ -210,11 +215,11 @@ class SnakeEnv:
 
         total = len(self.snake)
         for i, (sx, sy) in enumerate(self.snake):
-            pad  = 3 if i == 0 else 4
+            pad = 3 if i == 0 else 4
             rect = pygame.Rect(sx * cs + pad, sy * cs + pad,
                                cs - pad * 2, cs - pad * 2)
             if i == 0:
-                self._draw_glow(self.screen, HEAD_COL,          
+                self._draw_glow(self.screen, HEAD_COL,
                                 sx * cs + cs // 2,
                                 sy * cs + cs // 2, cs, 40)
                 self._draw_rounded(self.screen, HEAD_COL, rect, 7)
@@ -229,7 +234,7 @@ class SnakeEnv:
                 pygame.draw.circle(self.screen, (0, 0, 0),
                                    (ex + 4, ey - 3), 1)
             else:
-                t   = i / max(total - 1, 1)
+                t = i / max(total - 1, 1)
                 col = tuple(int(BODY_COL[j] + (BODY_DIM[j] - BODY_COL[j]) * t)
                             for j in range(3))
                 self._draw_rounded(self.screen, col, rect, 5)
