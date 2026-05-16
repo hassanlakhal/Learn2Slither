@@ -1,36 +1,35 @@
 import random
-import sys
 from enum import Enum
 import pygame
 from collections import deque
 import numpy as np
 
-BG        = (10, 10, 20)
-BG2       = (18, 18, 35)
-PANEL     = (25, 25, 45)
-CELL_A    = (20, 20, 38)
-CELL_B    = (15, 15, 30)
-HEAD_COL  = (0,  220, 80)
-BODY_COL  = (0,  160, 60)
-BODY_DIM  = (0,  100, 40)
+BG = (10, 10, 20)
+BG2 = (18, 18, 35)
+PANEL = (25, 25, 45)
+CELL_A = (20, 20, 38)
+CELL_B = (15, 15, 30)
+HEAD_COL = (0,  220, 80)
+BODY_COL = (0,  160, 60)
+BODY_DIM = (0,  100, 40)
 GREEN_APP = (50, 255, 50)
-RED_APP   = (255, 60,  60)
-BORDER    = (50,  50,  90)
+RED_APP = (255, 60,  60)
+BORDER = (50,  50,  90)
 
 
 class Direction(Enum):
-    UP    = 0
-    DOWN  = 1
-    LEFT  = 2
+    UP = 0
+    DOWN = 1
+    LEFT = 2
     RIGHT = 3
 
 
 class SnakeEnv:
     def __init__(self, size=10, mode="OFF"):
-        self.size      = size
+        self.size = size
         self.cell_size = 400 // self.size
-        self.mode      = mode
-        self.max_length   = 0
+        self.model = mode
+        self.max_length = 0
         self.max_duration = 0
         self.pos_history = deque(maxlen=50)
         if self.mode == "ON":
@@ -42,10 +41,10 @@ class SnakeEnv:
     def reset(self):
         hx = random.randint(2, self.size - 3)
         hy = random.randint(2, self.size - 3)
-        self.snake        = [(hx, hy), (hx - 1, hy), (hx - 2, hy)]
+        self.snake = [(hx, hy), (hx - 1, hy), (hx - 2, hy)]
         self.green_apples = []
-        self.red_apple    = None
-        self.score        = 0
+        self.red_apple = None
+        self.score = 0
         self.frame_iteration = 0
         self._spawn_apples()
         self.pos_history = deque(maxlen=50)
@@ -76,16 +75,16 @@ class SnakeEnv:
         self.frame_iteration += 1
         hx, hy = self.snake[0]
         self.direction = action
-      
+
         dist_before = self._get_dist_to_nearest_apple()
 
-        if   action == Direction.RIGHT: hx += 1
+        if action == Direction.RIGHT: hx += 1
         elif action == Direction.LEFT:  hx -= 1
         elif action == Direction.UP:    hy -= 1
         elif action == Direction.DOWN:  hy += 1
 
         new_head = (hx, hy)
-        
+
         reward, done = self._check_collisions(new_head)
 
         if self.frame_iteration > self.max_duration:
@@ -96,13 +95,10 @@ class SnakeEnv:
         if done:
             return reward, done
 
-        if self.frame_iteration > 100 * self.size: 
+        if self.frame_iteration > 100 * self.size:
             return -10, True
 
-     
-        self.snake.insert(0, new_head)
-
-        
+        self.snake.insert(0, new_head)        
         if new_head in self.green_apples:
             self.green_apples.remove(new_head)
             self._spawn_apples()
