@@ -17,7 +17,10 @@ W, H = 900, 600
 def txt(surf, text, x, y, size=20, color=WHITE, bold=False, center=False):
     f = pygame.font.SysFont("monospace", size, bold=bold)
     s = f.render(str(text), True, color)
-    r = s.get_rect(center=(x, y)) if center else s.get_rect(topleft=(x, y))
+    r = (
+        s.get_rect(center=(x, y)) if center
+        else s.get_rect(topleft=(x, y))
+    )
     surf.blit(s, r)
 
 
@@ -31,36 +34,50 @@ def btn(surf, text, x, y, w=200, h=40, color=GREEN):
 
 def lobby(surf):
     surf.fill(BG)
-    txt(surf, "LEARN2SLITHER", W//2, 130, size=40,
-        color=GREEN, bold=True, center=True)
-    txt(surf, "Reinforcement Learning", W//2, 175,
-        size=16, color=GRAY, center=True)
+    txt(
+        surf, "LEARN2SLITHER", W // 2, 130,
+        size=40, color=GREEN, bold=True, center=True
+    )
+    txt(
+        surf, "Reinforcement Learning", W // 2, 175,
+        size=16, color=GRAY, center=True
+    )
     pygame.draw.line(surf, GRAY, (150, 210), (450, 210), 1)
-    r1 = btn(surf, "START", W//2, 280)
-    r2 = btn(surf, "QUIT",  W//2, 340, color=RED)
+    r1 = btn(surf, "START", W // 2, 280)
+    r2 = btn(surf, "QUIT", W // 2, 340, color=RED)
     return r1, r2
 
 
 def config_screen(surf, cfg, idx):
     surf.fill(BG)
-    txt(surf, "CONFIGURATION", W//2, 50, size=28,
-        color=GREEN, bold=True, center=True)
+    txt(
+        surf, "CONFIGURATION", W // 2, 50,
+        size=28, color=GREEN, bold=True, center=True
+    )
     pygame.draw.line(surf, GRAY, (50, 80), (550, 80), 1)
     arrows = []
     for i, (k, vals) in enumerate(cfg.items()):
         y = 130 + i * 60
         txt(surf, k, 80, y, size=16, color=GRAY)
-        l = pygame.Rect(270, y - 14, 28, 28)
-        r = pygame.Rect(370, y - 14, 28, 28)
-        pygame.draw.rect(surf, DARK, l)
-        pygame.draw.rect(surf, GRAY, l, 1)
-        pygame.draw.rect(surf, DARK, r)
-        pygame.draw.rect(surf, GRAY, r, 1)
-        txt(surf, "<", l.centerx, l.centery, color=WHITE, center=True)
-        txt(surf, ">", r.centerx, r.centery, color=WHITE, center=True)
-        txt(surf, str(vals[idx[k]]), 330, y, size=18,
-            color=GREEN, bold=True, center=True)
-        arrows.append((l, r))
+        left_arrow = pygame.Rect(270, y - 14, 28, 28)
+        right_arrow = pygame.Rect(370, y - 14, 28, 28)
+        pygame.draw.rect(surf, DARK, left_arrow)
+        pygame.draw.rect(surf, GRAY, left_arrow, 1)
+        pygame.draw.rect(surf, DARK, right_arrow)
+        pygame.draw.rect(surf, GRAY, right_arrow, 1)
+        txt(
+            surf, "<", left_arrow.centerx, left_arrow.centery,
+            color=WHITE, center=True
+        )
+        txt(
+            surf, ">", right_arrow.centerx, right_arrow.centery,
+            color=WHITE, center=True
+        )
+        txt(
+            surf, str(vals[idx[k]]), 330, y,
+            size=18, color=GREEN, bold=True, center=True
+        )
+        arrows.append((left_arrow, right_arrow))
     back = btn(surf, "BACK",  W//2 - 120, 450, w=160, color=GRAY)
     start = btn(surf, "START", W//2 + 120, 450, w=160)
     return arrows, back, start
@@ -68,8 +85,10 @@ def config_screen(surf, cfg, idx):
 
 def results_screen(surf, scores, record):
     surf.fill(BG)
-    txt(surf, "RESULTS", W//2, 50, size=32,
-        color=GREEN, bold=True, center=True)
+    txt(
+        surf, "RESULTS", W//2, 50,
+        size=32, color=GREEN, bold=True, center=True
+    )
     pygame.draw.line(surf, GRAY, (50, 80), (550, 80), 1)
     total = len(scores)
     avg = int(sum(scores) / total) if total else 0
@@ -156,10 +175,12 @@ def run_training(surf, clock, cfg_vals, args):
     def draw_sidebar(game_n, score, record, epsilon):
         pygame.draw.rect(surf, (10, 10, 15), (600, 0, 300, 600))
         pygame.draw.line(surf, GREEN, (600, 0), (600, 600), 2)
-        stats = [("GAME",    game_n),
-                 ("SCORE",   score),
-                 ("RECORD",  record),
-                 ("EPSILON", f"{epsilon:.2f}")]
+        stats = [
+            ("GAME", game_n),
+            ("SCORE", score),
+            ("RECORD", record),
+            ("EPSILON", f"{epsilon:.2f}")
+        ]
         for i, (l, v) in enumerate(stats):
             y = 40 + i * 100
             s = font_s.render(l, True, GRAY)
@@ -186,49 +207,70 @@ def run_training(surf, clock, cfg_vals, args):
         start_x = (screen_w - panel_w) // 2
         start_y = (screen_h - panel_h) // 2
 
-        pygame.draw.rect(surf, (15, 15, 25), (start_x, start_y, panel_w, panel_h), border_radius=15)
-        pygame.draw.rect(surf, (30, 30, 50), (start_x, start_y, panel_w, panel_h), 2, border_radius=15)
+        pygame.draw.rect(
+            surf, (15, 15, 25),
+            (start_x, start_y, panel_w, panel_h),
+            border_radius=15
+        )
+        pygame.draw.rect(
+            surf, (30, 30, 50),
+            (start_x, start_y, panel_w, panel_h),
+            2, border_radius=15
+        )
 
         stats = [
-            ("GAME",    game_n),
-            ("SCORE",   score),
-            ("RECORD",  record),
+            ("GAME", game_n),
+            ("SCORE", score),
+            ("RECORD", record),
             ("EPSILON", f"{epsilon:.2f}")
         ]
 
         for i, (label, value) in enumerate(stats):
             section_y = start_y + 40 + (i * 90)
-            
+
             lbl_surf = font_s.render(label, True, (150, 150, 150))
-            surf.blit(lbl_surf, (start_x + (panel_w - lbl_surf.get_width()) // 2, section_y))
-            
+            surf.blit(
+                lbl_surf,
+                (start_x + (panel_w - lbl_surf.get_width()) // 2, section_y)
+            )
+
             val_surf = font_b.render(str(value), True, (0, 255, 127))
-            surf.blit(val_surf, (start_x + (panel_w - val_surf.get_width()) // 2, section_y + 30))
-            
+            surf.blit(
+                val_surf,
+                (
+                    start_x + (panel_w - val_surf.get_width()) // 2,
+                    section_y + 30
+                )
+            )
+
         graph_w, graph_h = 280, 100
         graph_x = start_x + (panel_w - graph_w) // 2
         graph_y = start_y + 410
-        
+
         pygame.draw.rect(surf, (5, 5, 5), (graph_x, graph_y, graph_w, graph_h))
-    
-    if 'scores' in globals() and len(scores) > 1:
-        max_s = max(scores) if max(scores) > 0 else 1
-        sample = scores[-50:]
-        pts = []
-        
-        for j, s in enumerate(sample):
-            px = graph_x + (j * graph_w // max(len(sample)-1, 1))
-            py = (graph_y + graph_h) - int((graph_h - 10) * s / max_s)
-            pts.append((px, py))
-            
-        pygame.draw.lines(surf, (0, 255, 127), False, pts, 2)
+
+        if 'scores' in globals() and len(scores) > 1:
+            max_score = max(scores) if max(scores) > 0 else 1
+            sample_scores = scores[-50:]
+            points = []
+
+            for j, score in enumerate(sample_scores):
+                px = graph_x + (
+                    j * graph_w // max(len(sample_scores) - 1, 1)
+                )
+                py = (graph_y + graph_h) - int(
+                    (graph_h - 10) * score / max_score
+                )
+                points.append((px, py))
+
+            pygame.draw.lines(surf, (0, 255, 127), False, points, 2)
 
     if args and args.load:
         print(f"Loading trained model from {args.load}")
         agent.model.load(args.load)
 
     if dontlearn:
-        agent.epsilon   = 0
+        agent.epsilon = 0
         agent.exploring = False
         print("Non-learning mode enabled.")
 
@@ -242,25 +284,29 @@ def run_training(surf, clock, cfg_vals, args):
         while not done:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    pygame.quit(); sys.exit()
+                    pygame.quit()
+                    sys.exit()
 
-            state_old    = interpreter.get_state()
-            final_move   = agent.get_action(state_old)
-            action       = [Direction.UP, Direction.DOWN,
-                            Direction.LEFT, Direction.RIGHT
-                            ][final_move.index(1)]
+            state_old = interpreter.get_state()
+            final_move = agent.get_action(state_old)
+            action = [
+                Direction.UP, Direction.DOWN,
+                Direction.LEFT, Direction.RIGHT
+            ][final_move.index(1)]
             reward, done = env.step(action)
-            state_new    = interpreter.get_state()
+            state_new = interpreter.get_state()
 
             if visual:
-                env.render()                                    
-                draw_sidebar(game_num, env.score, record,
-                             agent.epsilon)                    
+                env.render()
+                draw_sidebar(
+                    game_num, env.score, record, agent.epsilon
+                )
                 pygame.display.flip()
                 clock.tick(10)
             else:
-                draw_centerbar(game_num, env.score, record,
-                             agent.epsilon)                    
+                draw_centerbar(
+                    game_num, env.score, record, agent.epsilon
+                )
                 pygame.display.flip()
                 clock.tick(1000)
 
@@ -297,20 +343,22 @@ def run_training(surf, clock, cfg_vals, args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('-sessions',    type=int,   default=None)
-    parser.add_argument('-save',        type=str,   default='models/model.pth')
-    parser.add_argument('-load',        type=str,   default=None)
-    parser.add_argument('-visual',      type=str,   choices=['on','off'], default=None)
-    parser.add_argument('-dontlearn',   action='store_true')
-    parser.add_argument('-step-by-step',action='store_true', dest='step_by_step')
-    parser.add_argument('board_size',   type=int,   nargs='?', default=None)
+    parser.add_argument('-sessions',     type=int, default=None)
+    parser.add_argument('-save',         type=str, default='models/model.pth')
+    parser.add_argument('-load',         type=str, default=None)
+    parser.add_argument('-visual',       type=str, choices=['on', 'off'],
+                        default=None)
+    parser.add_argument('-dontlearn',    action='store_true')
+    parser.add_argument('-step-by-step', action='store_true',
+                        dest='step_by_step')
+    parser.add_argument('board_size',    type=int, nargs='?', default=None)
     args = parser.parse_args()
 
     if args.sessions or args.load or args.board_size:
         pygame.init()
         clock = pygame.time.Clock()
         cfg_vals = {
-            "sessions":   args.sessions  or 1000,
+            "sessions":   args.sessions or 1000,
             "board_size": args.board_size or 10,
             "visual":     (args.visual == 'on') if args.visual else True,
             "dontlearn":  args.dontlearn,
@@ -320,7 +368,7 @@ def main():
         return
 
     pygame.init()
-    surf  = pygame.display.set_mode((W, H))
+    surf = pygame.display.set_mode((W, H))
     pygame.display.set_caption("Learn2Slither")
     clock = pygame.time.Clock()
 
@@ -333,25 +381,28 @@ def main():
         "Sessions": [1, 10, 100, 500, 1000, 5000],
         "Board":    [10, 15, 20],
         "Learn":    ["ON", "OFF"],
-        "Load":      model_files,
+        "Load":     model_files,
         "Save":     ["model.pth", "best.pth", "custom.pth"],
-    
     }
-    idx    = {k: 0 for k in cfg}
+    idx = {k: 0 for k in cfg}
     screen = "lobby"
     scores, record = [], 0
 
     while True:
         for e in pygame.event.get():
             if e.type == pygame.QUIT:
-                pygame.quit(); sys.exit()
+                pygame.quit()
+                sys.exit()
 
             if e.type == pygame.MOUSEBUTTONDOWN:
 
                 if screen == "lobby":
                     r1, r2 = lobby(surf)
-                    if r1.collidepoint(e.pos): screen = "config"
-                    if r2.collidepoint(e.pos): pygame.quit(); sys.exit()
+                    if r1.collidepoint(e.pos):
+                        screen = "config"
+                    if r2.collidepoint(e.pos):
+                        pygame.quit()
+                        sys.exit()
 
                 elif screen == "config":
                     arrows, back, start = config_screen(surf, cfg, idx)
@@ -361,20 +412,27 @@ def main():
                         load_val = cfg["Load"][idx["Load"]]
                         save_val = cfg["Save"][idx["Save"]]
                         cfg_vals = {
-                            "sessions":   cfg["Sessions"][idx["Sessions"]],
+                            "sessions": cfg["Sessions"][idx["Sessions"]],
                             "board_size": cfg["Board"][idx["Board"]],
-                            "visual":     True,
-                            "dontlearn":  cfg["Learn"][idx["Learn"]] == "OFF",
-                            "load":  None if load_val == "None"
-                                     else f"{load_val}",
-                            "save":  f"{cfg["Sessions"][idx["Sessions"]]}{save_val}",
+                            "visual": True,
+                            "dontlearn": (
+                                cfg["Learn"][idx["Learn"]] == "OFF"
+                            ),
+                            "load": (
+                                None if load_val == "None"
+                                else f"{load_val}"
+                            ),
+                            "save": (
+                                f"{cfg['Sessions'][idx['Sessions']]}"
+                                f"{save_val}"
+                            ),
                         }
                         args.dontlearn = cfg_vals["dontlearn"]
                         if not args.dontlearn:
-                            args.save     = cfg_vals["save"]
+                            args.save = cfg_vals["save"]
                             args.visual = False
-                        else :
-                            args.load     = "./models/" + cfg_vals["load"]
+                        else:
+                            args.load = "./models/" + cfg_vals["load"]
                             args.visual = True
                         scores, record = run_training(
                             surf, clock, cfg_vals, args)
@@ -389,8 +447,10 @@ def main():
 
                 elif screen == "results":
                     r1, r2 = results_screen(surf, scores, record)
-                    if r1.collidepoint(e.pos): screen = "lobby"
-                    if r2.collidepoint(e.pos): screen = "config"
+                    if r1.collidepoint(e.pos):
+                        screen = "lobby"
+                    if r2.collidepoint(e.pos):
+                        screen = "config"
 
         if screen == "lobby":
             lobby(surf)

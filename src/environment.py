@@ -28,7 +28,7 @@ class SnakeEnv:
     def __init__(self, size=10, mode="OFF"):
         self.size = size
         self.cell_size = 400 // self.size
-        self.model = mode
+        self.mode = mode
         self.max_length = 0
         self.max_duration = 0
         self.pos_history = deque(maxlen=50)
